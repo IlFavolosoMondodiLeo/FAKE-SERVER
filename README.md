@@ -1,101 +1,186 @@
 [🇬🇧 English](README.md) | [🇮🇹 Italiano](README.it.md)
 
+<div align="center">
+
 # FAKE SERVER
 
-### A Windows Batch-based local server simulator
+### Windows Batch · Netcat · Network Testing
 
-**FAKE SERVER 1.0** is a Windows Batch application designed to create a local server environment for testing client-server communication.
+**A lightweight local server simulation environment for Windows.**
 
-It combines Windows command-line scripting with Netcat to provide a lightweight environment in which developers can observe how an application communicates with a server and experiment with controlled responses.
+<img src="https://ilfavolosomondodileo.wordpress.com/wp-content/uploads/2023/04/screenshot-2023-04-20-15.11.31.png" width="677" alt="FAKE SERVER 1.0 main interface">
 
-The project also includes tools for managing and restoring the Windows `hosts` file, together with a console interface inspired by the classic Windows command prompt.
+*The original FAKE SERVER 1.0 console interface.*
 
-![FAKE SERVER main interface](docs/images/fake-server-menu.png)
+</div>
 
 ---
 
 ## Overview
 
-When an application communicates with a remote service, understanding the exchange of data can be useful for troubleshooting, compatibility testing and software development.
+**FAKE SERVER** is a Windows Batch application developed to explore client-server communication by creating a local server simulation environment.
 
-FAKE SERVER was created to explore this interaction by providing a local server simulation environment.
+The project combines Windows command-line scripting, Netcat and the Windows `hosts` file to provide a configurable environment for network experiments.
 
-Its original design combines three main elements:
+It was designed around a text-based interface, with interactive configuration screens and dedicated functions for managing the HOSTS file and its backups.
 
-- **Windows HOSTS file:** controls hostname resolution on the local computer.
-- **Netcat:** provides the network communication component.
-- **Windows Batch:** coordinates the application workflow and provides the user interface.
+The application was originally published on April 20, 2023.
 
-The project is particularly interesting as an example of how traditional Windows command-line tools can be combined to build a small network-testing environment.
-
-## Features
+## Main features
 
 | Feature | Description |
 |---|---|
-| Console interface | Text-based menu with keyboard navigation |
-| Local server simulation | Uses Netcat as its network component |
-| HOSTS management | Provides tools for managing local hostname mappings |
-| Backup creation | Creates copies of the HOSTS file |
-| Backup restoration | Allows previous HOSTS configurations to be restored |
-| Activity logging | Records connection information |
-| Custom configuration | Supports hostname and port selection |
+| Console interface | Interactive menu with keyboard navigation |
+| Netcat integration | Uses Netcat for network communication |
+| Hostname configuration | Allows the hostname to be selected |
+| Port configuration | Supports TCP port selection |
+| Response file | Uses `OUTPUT.TXT` as a data source |
+| Activity logging | Records received connection information |
+| HOSTS backup | Creates backup copies before making changes |
+| HOSTS restoration | Restores a previously saved configuration |
+| Backup management | Allows previous backup files to be managed |
+| Configuration history | Stores previously entered hostnames and ports |
 
-## Screenshots
+## Interface
+
+FAKE SERVER uses a classic Windows command prompt interface, with a green-on-black visual design.
 
 ### Main menu
 
-The main screen provides access to the application's available functions.
+<img src="https://ilfavolosomondodileo.wordpress.com/wp-content/uploads/2023/04/screenshot-2023-04-20-15.11.31.png" width="677" alt="FAKE SERVER main menu">
 
-![FAKE SERVER main menu](docs/images/fake-server-menu.png)
+The main menu provides access to the application's functions:
 
-### Hostname configuration
+| Key | Function |
+|---|---|
+| `1` | Start FAKE SERVER |
+| `2` | Stop the connection redirection |
+| `3` | Restore a previous HOSTS backup |
+| `4` | Delete HOSTS backup files |
+| `5` | Restore the original HOSTS file |
+| `6` | Open the currently used HOSTS file |
+| `7` | Open the HOSTS directory |
+| `8` | Exit FAKE SERVER |
 
-The application includes an interface for specifying the hostname associated with a local test environment.
+The menu supports keyboard navigation using `TAB`.
 
-![Hostname configuration screen](docs/images/fake-server-hostname.png)
+### Hostname selection
 
-### Restoration and recovery
+<img src="https://ilfavolosomondodileo.wordpress.com/wp-content/uploads/2023/04/screenshot-2023-04-20-15.12.15.png" width="677" alt="Hostname selection">
 
-FAKE SERVER includes functions for stopping its activity and restoring previously saved HOSTS configurations.
+The application allows the hostname to be entered or selected from previously stored values.
 
-![HOSTS restoration screen](docs/images/fake-server-restore.png)
+<img src="https://ilfavolosomondodileo.wordpress.com/wp-content/uploads/2023/04/screenshot-2023-04-20-15.12.19.png" width="677" alt="Hostname entered in FAKE SERVER">
 
-## Architecture
+Previously entered hostnames are stored in:
 
-The application is based on the interaction between three components:
-
-```mermaid
-flowchart TD
-    A["Windows Batch application"] --> B["HOSTS file management"]
-    A --> C["Netcat"]
-    C --> D["Local test service"]
-    E["Test client"] --> D
-    D --> F["Connection logging"]
-    B --> G["Backup and restoration"]
+```text
+INPUT\HOSTNAME
 ```
 
-The HOSTS file is used by Windows to associate hostnames with IP addresses. Netcat provides the network communication functionality, while the Batch scripts coordinate the different operations.
+### Port configuration
+
+<img src="https://ilfavolosomondodileo.wordpress.com/wp-content/uploads/2023/04/screenshot-2023-04-20-15.12.28.png" width="677" alt="Port selection">
+
+FAKE SERVER supports port numbers from `1` to `65535`.
+
+If no port is specified, the default port is `80`.
+
+Previously entered ports are stored in:
+
+```text
+INPUT\PORT
+```
+
+### Response file
+
+<img src="https://ilfavolosomondodileo.wordpress.com/wp-content/uploads/2023/04/screenshot-2023-04-20-15.12.45.png" width="677" alt="Output file configuration">
+
+The application uses a file named `OUTPUT.TXT` as its response data source.
+
+This file can be edited with a text editor. Its contents determine the data made available to the local test service.
+
+The format must be consistent with the protocol and the expected response of the test client.
+
+### Server status
+
+<img src="https://ilfavolosomondodileo.wordpress.com/wp-content/uploads/2023/04/screenshot-2023-04-20-15.12.57.png" width="677" alt="FAKE SERVER listening status">
+
+Once started, the application displays its listening status and the selected port.
+
+Netcat provides the underlying network communication functionality.
+
+## HOSTS file management
+
+FAKE SERVER includes functions for managing the Windows HOSTS file.
+
+The standard location is:
+
+```text
+C:\Windows\System32\drivers\etc\hosts
+```
+
+Before modifying the file, the application creates backup copies.
+
+The original project uses two backup naming patterns:
+
+```text
+BACKUP\hosts.fakeserver
+BACKUP\hosts.YYYYMMDDHHMMSS
+```
+
+The first file is associated with the current FAKE SERVER session. The timestamped copy preserves a previous version of the HOSTS file.
+
+### Stopping the redirection
+
+<img src="https://ilfavolosomondodileo.wordpress.com/wp-content/uploads/2023/04/screenshot-2023-04-20-15.13.12.png" width="677" alt="Stopping the connection redirection">
+
+The application provides a dedicated function to stop the redirection and restore the previous HOSTS configuration.
+
+### Selecting a previous backup
+
+<img src="https://ilfavolosomondodileo.wordpress.com/wp-content/uploads/2023/04/screenshot-2023-04-20-15.15.13.png" width="677" alt="Selecting a HOSTS backup">
+
+Previous backups can be browsed and selected from the console interface.
+
+<img src="https://ilfavolosomondodileo.wordpress.com/wp-content/uploads/2023/04/screenshot-2023-04-20-15.15.20.png" width="677" alt="Selected HOSTS backup">
+
+After selecting a backup, the application restores the chosen file.
+
+<img src="https://ilfavolosomondodileo.wordpress.com/wp-content/uploads/2023/04/screenshot-2023-04-20-15.15.27.png" width="677" alt="Successful HOSTS restoration">
+
+The restoration process also performs a binary comparison to verify that the restored file matches the selected backup.
+
+## Activity logging
+
+FAKE SERVER generates a log file named:
+
+```text
+LOG.TXT
+```
+
+The log records information about incoming connections and the data received by the application.
+
+It can be useful when studying network communication in a controlled testing environment.
 
 ## Project structure
 
-The original distribution is based on the following components:
+The original application uses the following files and directories:
 
-| Component | Purpose |
+| File or directory | Purpose |
 |---|---|
-| `SERVER.BAT` | Main application and console interface |
+| `SERVER.BAT` | Main Batch application |
+| `OUTPUT.TXT` | Response data file |
+| `LOG.TXT` | Connection log |
 | `INPUT\HOSTNAME` | Stored hostname selections |
 | `INPUT\PORT` | Stored port selections |
-| `OUTPUT.TXT` | Text file used by the server component |
-| `LOG.TXT` | Connection log |
 | `BACKUP\` | HOSTS file backups |
-| Netcat | Network communication utility |
-
-The exact contents may vary depending on the distributed package.
+| Netcat | Network communication component |
 
 ## Requirements
 
 - Microsoft Windows
-- Windows Command Prompt
+- Windows Command Prompt (`cmd.exe`)
 - Netcat
 - Administrator privileges for operations that modify the system HOSTS file
 
@@ -103,69 +188,73 @@ The exact contents may vary depending on the distributed package.
 
 1. Download the project from the GitHub repository.
 2. Extract the archive into a local directory.
-3. Check that the required files and Netcat component are present.
-4. Read the project documentation before running the application.
-5. Use the software only in a controlled environment with applications and services you own or are explicitly authorized to test.
+3. Check that the original application files and Netcat component are present.
+4. Review the project documentation.
+5. Use the application only in a controlled environment with systems and services you own or are authorized to test.
 
-**Important:** Changes to the Windows HOSTS file affect hostname resolution for the entire computer. Always preserve the original configuration and verify that it has been restored after testing.
-
-## HOSTS file management
-
-The Windows HOSTS file is normally located at:
-
-```text
-C:\Windows\System32\drivers\etc\hosts
-```
-
-FAKE SERVER includes functions intended to help manage changes and preserve previous versions of this file.
-
-The backup and restoration functionality is an important part of the project because it allows the original configuration to be recovered after a test.
+**HOSTS file management:** changes to the HOSTS file affect hostname resolution on the entire computer. Preserve the original file and verify its restoration after testing.
 
 ## Technical background
 
-The project demonstrates several useful Windows networking concepts:
+FAKE SERVER brings together several Windows networking concepts:
 
-- Local hostname resolution
-- Loopback networking
-- TCP communication
-- Client-server architecture
-- Network troubleshooting
-- Command-line automation
-- Configuration backup and recovery
+- HOSTS file and local name resolution
+- Loopback address (`127.0.0.1`)
+- TCP ports
+- Client-server communication
+- Netcat
+- Network activity logging
+- Batch scripting and automation
+- Backup and restoration
 
-For more advanced network analysis, consider using [Wireshark](https://www.wireshark.org/).
+Useful external resources:
 
-For information about Netcat and the Nmap project, visit [Nmap.org](https://nmap.org/).
+- [Netcat and Nmap](https://nmap.org/)
+- [Wireshark](https://www.wireshark.org/)
+- [Microsoft HOSTS file documentation](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/hosts)
 
-## Original project information
+## Original release information
 
 | Property | Value |
 |---|---|
 | Project | FAKE SERVER |
 | Version | 1.0 |
-| Original release | April 20, 2023 |
+| Author | Leonardo Pumo |
+| Original publication | April 20, 2023 |
 | Platform | Microsoft Windows |
-| Language | English |
 | Main technology | Windows Batch |
 | Network component | Netcat |
+| Original archive | `FAKE SERVER 1.0 (ilfavolosomondodileo.wordpress.com).zip` |
 | Original archive size | 5,599,683 bytes |
-| Original archive MD5 | `b4239647ed67c161775522ed9a8068ab` |
-| Author | Leonardo Pumo |
+| Original MD5 | `b4239647ed67c161775522ed9a8068ab` |
 
-The MD5 value refers to the original archive described in the 2023 publication. It does not identify subsequent repackaged or modified versions.
+The MD5 checksum refers to the original archive published in 2023. It does not identify modified or repackaged versions.
 
 ## License
 
-Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).
+FAKE SERVER © 2023 by Leonardo Pumo is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)**.
 
-[Read the license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+[Read the full license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
 ## Credits
 
-Developed by **Leonardo Pumo**.
+**Author:** Leonardo Pumo  
+**Project:** Il Favoloso Mondo di Leo  
+**Version:** 1.0
 
-Original article: [Intromettersi fra un'applicazione ed il server che usa per ricevere dati](https://ilfavolosomondodileo.wordpress.com/2023/04/20/intromettersi-fra-un-applicazione-ed-il-server-che-usa-per-ricevere-dati/).
+- [GitHub repository](YOUR_GITHUB_REPOSITORY_URL)
+- [Original article](https://ilfavolosomondodileo.wordpress.com/2023/04/20/intromettersi-fra-un-applicazione-ed-il-server-che-usa-per-ricevere-dati/)
+- [Nmap](https://nmap.org/)
+- [Wireshark](https://www.wireshark.org/)
 
 ---
 
+<div align="center">
+
+**FAKE SERVER 1.0**
+
+*Exploring local server simulation with Windows Batch and Netcat.*
+
 [🇬🇧 English](README.md) | [🇮🇹 Italiano](README.it.md)
+
+</div>
